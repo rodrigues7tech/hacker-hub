@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HACKER HUB v1.0.1 — Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- ═══════════ CANVAS DE FUNDO (CHUVA DE CARACTERES MATRIX) ═══════════ -->
+    <canvas id="matrix-bg"></canvas>
+
+    <!-- ═══════════ CONTAINER DE LOGIN ═══════════ -->
+    <div class="login-container">
+        <div class="login-box">
+
+            <!-- Título com efeito glitch -->
+            <h1 class="glitch-title" data-text="HACKER HUB v1.0.1">
+                HACKER HUB v1.0.1
+            </h1>
+            <p class="login-subtitle">CSI ADMIN — ACESSO RESTRITO</p>
+
+            <!-- Linha divisória neon -->
+            <div class="neon-divider"></div>
+
+            <!-- Formulário de login -->
+            <form method="POST" action="{{ url_for('login') }}" class="login-form">
+                <div class="input-group">
+                    <label for="usuario" class="input-label">
+                        <span class="prompt">></span> USUÁRIO
+                    </label>
+                    <input
+                        type="text"
+                        id="usuario"
+                        name="usuario"
+                        class="terminal-input"
+                        placeholder="Digite o usuário..."
+                        autocomplete="off"
+                        required
+                    >
+                </div>
+
+                <div class="input-group">
+                    <label for="senha" class="input-label">
+                        <span class="prompt">></span> SENHA
+                    </label>
+                    <input
+                        type="password"
+                        id="senha"
+                        name="senha"
+                        class="terminal-input"
+                        placeholder="Digite a senha..."
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn-login">
+                    [ ENTRAR NO SISTEMA ]
+                </button>
+            </form>
+
+            <!-- Mensagem de erro com efeito glitch -->
+            {% if erro %}
+            <div class="erro-glitch" id="erro-msg">
+                <span class="glitch-text" data-text="{{ erro }}">{{ erro }}</span>
+                <p class="erro-sub">Credenciais inválidas. Tente novamente.</p>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <!-- Rodapé -->
+        <p class="footer-text">HACKER HUB v1.0.1 © 2026</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        // Inicia chuva de caracteres Matrix no fundo
+        iniciarMatrixBg();
+    </script>
+</body>
+</html>

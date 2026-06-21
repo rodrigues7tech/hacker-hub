@@ -1,0 +1,363 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Lora:ital,wght@0,400..700;1,400..700&family=IBM+Plex+Mono:ital,wght@0,100..700;1,100..700&display=swap');
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Blink UI Theme CSS
+   REQUIRED for @blinkdotnew/ui components to render correctly.
+   BlinkUIProvider adds .theme-{name} + .dark/.light to <html>,
+   activating the matching CSS variable set below.
+   ───────────────────────────────────────────────────────────────────────────── */
+@import '@blinkdotnew/ui/styles';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  /* Full viewport chain so AppShell / Sidebar h-full + flex-1 SidebarContent work */
+  html {
+    height: 100%;
+  }
+
+  #root {
+    min-height: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body {
+    min-height: 100%;
+    min-height: 100dvh;
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    letter-spacing: var(--tracking-normal);
+  }
+}
+
+/* ── App palette (unlayered, after utilities) ─────────────────────────────────
+   Overrides @blinkdotnew/ui theme colors. @layer base loses specificity to UI themes.
+   Dark mode uses :root.dark + .theme-*.dark to match BlinkUIProvider.
+   ⚠️ AGENT MUST REPLACE placeholder values with a custom palette.
+   ──────────────────────────────────────────────────────────────────────────── */
+:root {
+  /* ⚠️ AGENT MUST REPLACE: these are NEUTRAL GRAYSCALE scaffolding (NOT a theme) so components render before you style. Define a real, product-specific palette before writing components. */
+  /* HOW: edit THESE values in this UNLAYERED :root in place. Do NOT add a second :root or an `@layer base { :root }` block — unlayered styles win the cascade, so a layered palette is silently ignored. */
+  /* RULES: (1) Pick exactly ONE palette below (or your own) and use BOTH its values — never mix
+   *        primary from one row with accent from another (that produces incoherent "AI slop").
+   *        (2) Replace --background too — never leave a washed/tinted default.
+   *        (3) NEVER use hsl(221 83% 53%) / #3B82F6 ("AI blue"), nor green-500 / purple-500. */
+
+  /*
+   * EXAMPLE PALETTES (pick ONE row; use BOTH its values together):
+   *
+   * Modern SaaS (Business/Enterprise):
+   * --primary: 220 10% 20%;        (Charcoal #2D3748)
+   * --accent: 220 10% 30%;         (Lighter charcoal #4A5568)
+   *
+   * Bold Tech (Startups/Developer Tools):
+   * --primary: 348 83% 47%;        (Crimson #DA1E37)
+   * --accent: 348 83% 57%;         (Lighter crimson #F0213E)
+   *
+   * Quantum Rose (Creative/Design):
+   * --primary: 330 81% 50%;        (Pink #E6067A)
+   * --accent: 330 81% 70%;         (Lighter pink #F472B6)
+   *
+   * Rich Forest (Calm/Professional):
+   * --primary: 151 55% 25%;        (Pine #1C6340)
+   * --accent: 151 55% 35%;         (Lighter pine #288C5A)
+   *
+   * Sunset Warmth (Friendly/Welcoming):
+   * --primary: 24 95% 53%;         (Orange #F97316)
+   * --accent: 24 95% 63%;          (Lighter orange #FB923C)
+   */
+
+  /* Colors - REPLACE ALL VALUES BELOW with your custom palette */
+  /* Neutral defaults so an un-customized build still looks clean (not washed-blue) — but you MUST replace these. */
+  --background: 0 0% 100%;
+  --foreground: 216.9231 19.1176% 26.6667%;
+  --card: 0 0% 100%;
+  --card-foreground: 216.9231 19.1176% 26.6667%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 216.9231 19.1176% 26.6667%;
+  /* ⚠️ NEUTRAL SCAFFOLDING (grayscale, NOT a theme) — replace with your real brand colour */
+  --primary: 0 0% 20%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 14% 96%;
+  --secondary-foreground: 215 13.7931% 34.1176%;
+  --muted: 220 14.2857% 95.8824%;
+  --muted-foreground: 220 8.9362% 46.0784%;
+  /* ⚠️ NEUTRAL SCAFFOLDING — replace with your accent */
+  --accent: 0 0% 92%;
+  --accent-foreground: 216.9231 19.1176% 26.6667%;
+  --destructive: 0 84.2365% 60.1961%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 220 13.0435% 90.9804%;
+  --input: 220 13.0435% 90.9804%;
+  /* ⚠️ NEUTRAL SCAFFOLDING — replace (usually matches primary) */
+  --ring: 0 0% 20%;
+
+  /* Charts - ⚠️ PLACEHOLDER: Replace with your custom chart colors */
+  --chart-1: 348 83% 47%;
+  --chart-2: 24 95% 53%;
+  --chart-3: 47 96% 53%;
+  --chart-4: 151 55% 35%;
+  --chart-5: 262 52% 47%;
+
+  /* Sidebar - ⚠️ PLACEHOLDER: Replace with your custom sidebar colors */
+  --sidebar: 220 14% 98%;
+  --sidebar-foreground: 216.9231 19.1176% 26.6667%;
+  --sidebar-primary: 0 0% 20%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 0 0% 92%;
+  --sidebar-accent-foreground: 216.9231 19.1176% 26.6667%;
+  --sidebar-border: 220 13.0435% 90.9804%;
+  --sidebar-ring: 0 0% 20%;
+
+  /* Fonts */
+  --font-sans: DM Sans, sans-serif;
+  --font-serif: Lora, serif;
+  --font-mono: IBM Plex Mono, monospace;
+
+  /* Shadows */
+  --shadow-2xs: 0px 4px 8px -1px hsl(0 0% 0% / 0.05);
+  --shadow-xs: 0px 4px 8px -1px hsl(0 0% 0% / 0.05);
+  --shadow-sm: 0px 4px 8px -1px hsl(0 0% 0% / 0.10), 0px 1px 2px -2px hsl(0 0% 0% / 0.10);
+  --shadow: 0px 4px 8px -1px hsl(0 0% 0% / 0.10), 0px 1px 2px -2px hsl(0 0% 0% / 0.10);
+  --shadow-md: 0px 4px 8px -1px hsl(0 0% 0% / 0.10), 0px 2px 4px -2px hsl(0 0% 0% / 0.10);
+  --shadow-lg: 0px 4px 8px -1px hsl(0 0% 0% / 0.10), 0px 4px 6px -2px hsl(0 0% 0% / 0.10);
+  --shadow-xl: 0px 4px 8px -1px hsl(0 0% 0% / 0.10), 0px 8px 10px -2px hsl(0 0% 0% / 0.10);
+  --shadow-2xl: 0px 4px 8px -1px hsl(0 0% 0% / 0.25);
+
+  /* Misc */
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+  --radius: 0.5rem;
+}
+
+:root.dark,
+.theme-linear.dark,
+.theme-glass.dark,
+.theme-midnight.dark,
+.theme-minimal.dark {
+  /* ⚠️ AGENT MUST REPLACE: Dark mode colors - replace with your custom dark palette */
+  --background: 222.2222 47.3684% 11.1765%;
+  --foreground: 216 12.1951% 83.9216%;
+  --card: 217.2414 32.5843% 17.451%;
+  --card-foreground: 216 12.1951% 83.9216%;
+  --popover: 217.2414 32.5843% 17.451%;
+  --popover-foreground: 216 12.1951% 83.9216%;
+  /* ⚠️ PLACEHOLDER: Replace with your custom dark mode primary color */
+  --primary: 0 0% 90%;
+  --primary-foreground: 222.2222 47.3684% 11.1765%;
+  --secondary: 217.7778 23.0769% 22.9412%;
+  --secondary-foreground: 240 5.0279% 64.902%;
+  --muted: 217.2414 32.5843% 17.451%;
+  --muted-foreground: 220 8.9362% 46.0784%;
+  --accent: 216.9231 19.1176% 26.6667%;
+  --accent-foreground: 240 5.0279% 64.902%;
+  --destructive: 0 84.2365% 60.1961%;
+  --destructive-foreground: 222.2222 47.3684% 11.1765%;
+  --border: 215 13.7931% 34.1176%;
+  --input: 215 13.7931% 34.1176%;
+  --ring: 0 0% 90%;
+
+  /* ⚠️ PLACEHOLDER: Replace with your custom dark mode chart colors */
+  --chart-1: 348 83% 65%;
+  --chart-2: 24 95% 63%;
+  --chart-3: 47 96% 65%;
+  --chart-4: 151 55% 55%;
+  --chart-5: 262 52% 65%;
+
+  /* ⚠️ PLACEHOLDER: Replace with your custom dark mode sidebar colors */
+  --sidebar: 217.2414 32.5843% 17.451%;
+  --sidebar-foreground: 216 12.1951% 83.9216%;
+  --sidebar-primary: 0 0% 90%;
+  --sidebar-primary-foreground: 222.2222 47.3684% 11.1765%;
+  --sidebar-accent: 216.9231 19.1176% 26.6667%;
+  --sidebar-accent-foreground: 240 5.0279% 64.902%;
+  --sidebar-border: 215 13.7931% 34.1176%;
+  --sidebar-ring: 0 0% 90%;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hacker-desktop {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 30%, hsl(120deg 100% 8% / 45%), transparent 45%),
+    radial-gradient(circle at 80% 15%, hsl(150deg 100% 8% / 35%), transparent 40%),
+    #050705;
+  font-family: var(--font-mono), monospace;
+}
+
+.hacker-restore-btn {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 20;
+  border: 1px solid hsl(130deg 85% 42%);
+  background: hsl(140deg 85% 8% / 92%);
+  color: hsl(120deg 100% 82%);
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.4rem;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  box-shadow: 0 0 18px hsl(120deg 100% 45% / 26%);
+}
+
+.hacker-modal {
+  position: fixed;
+  width: min(860px, calc(100vw - 2rem));
+  border: 1px solid hsl(130deg 80% 35%);
+  background: hsl(130deg 55% 5% / 96%);
+  box-shadow: 0 0 0 1px hsl(130deg 100% 30% / 35%), 0 0 22px hsl(125deg 100% 45% / 25%);
+  color: hsl(125deg 100% 85%);
+  backdrop-filter: blur(3px);
+  user-select: none;
+}
+
+.hacker-modal.is-minimized {
+  width: min(380px, calc(100vw - 2rem));
+}
+
+.hacker-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: move;
+  padding: 0.5rem 0.8rem;
+  background: linear-gradient(90deg, hsl(130deg 100% 11%), hsl(126deg 100% 7%));
+  border-bottom: 1px solid hsl(130deg 80% 28%);
+  text-shadow: 0 0 8px hsl(126deg 100% 50% / 45%);
+}
+
+.hacker-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.hacker-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: hsl(120deg 100% 62%);
+  box-shadow: 0 0 8px hsl(120deg 100% 62%);
+}
+
+.hacker-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.hacker-action-btn {
+  width: 1.65rem;
+  height: 1.35rem;
+  border: 1px solid hsl(130deg 70% 36%);
+  background: hsl(130deg 80% 11%);
+  color: hsl(120deg 100% 84%);
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+.hacker-action-btn.close {
+  border-color: hsl(0deg 78% 45%);
+  color: hsl(0deg 100% 86%);
+  background: hsl(0deg 60% 12%);
+}
+
+.hacker-content {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  min-height: 360px;
+}
+
+.hacker-sidebar {
+  border-right: 1px solid hsl(130deg 80% 20%);
+  padding: 0.8rem;
+  background: hsl(130deg 100% 5% / 65%);
+}
+
+.hacker-sidebar-title {
+  margin: 0 0 0.6rem;
+  color: hsl(120deg 100% 72%);
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+}
+
+.hacker-sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.36rem;
+  font-size: 0.77rem;
+}
+
+.hacker-files {
+  padding: 0.8rem;
+}
+
+.hacker-files table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.hacker-files th,
+.hacker-files td {
+  text-align: left;
+  padding: 0.45rem 0.3rem;
+  border-bottom: 1px solid hsl(130deg 75% 17%);
+}
+
+.hacker-files th {
+  color: hsl(120deg 100% 72%);
+  font-weight: 600;
+}
+
+.hacker-terminal-line {
+  margin-top: 0.95rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px dashed hsl(120deg 80% 38%);
+  background: hsl(132deg 100% 4% / 80%);
+  color: hsl(120deg 100% 74%);
+  font-size: 0.75rem;
+}
+
+@media (width <= 720px) {
+  .hacker-content {
+    grid-template-columns: 1fr;
+  }
+
+  .hacker-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid hsl(130deg 80% 20%);
+  }
+}

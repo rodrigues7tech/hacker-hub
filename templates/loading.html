@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HACKER HUB v1.0.1 — Loading</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="loading-body">
+    <canvas id="matrix-bg"></canvas>
+
+    <div class="loading-wrap">
+        <h1 class="glitch-title" data-text="INICIALIZANDO PAINEL">INICIALIZANDO PAINEL</h1>
+        <p class="loading-sub">[ {{ session.get('user', 'admin') }} ] AUTENTICADO</p>
+
+        <div class="loading-bar">
+            <div class="loading-fill" id="loading-fill"></div>
+        </div>
+        <p class="loading-percent" id="loading-percent">0%</p>
+        <div class="loading-console" id="loading-console"></div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        iniciarMatrixBg();
+        iniciarLoadingHacker("{{ url_for('dashboard') }}");
+    </script>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HACKER HUB v1.0.1 — Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="dashboard-body">
+
+    <!-- ═══════════ CANVAS MATRIX DE FUNDO ═══════════ -->
+    <canvas id="matrix-bg"></canvas>
+
+    <!-- ═══════════ CONTAINER PRINCIPAL ═══════════ -->
+    <div class="dashboard-container">
+
+        <!-- ═══════ HEADER ═══════ -->
+        <header class="dash-header">
+            <h1 class="typing-title" id="typing-title"></h1>
+            <div class="header-actions">
+                <span class="user-tag">[ {{ session.get('user', 'admin') }} ]</span>
+                <span class="user-tag">[ {{ os_name }} ]</span>
+                <button class="btn-action" id="btn-open-explorer">[ EXPLORER ]</button>
+                <a href="{{ url_for('logout') }}" class="btn-logout">[ SAIR ]</a>
+            </div>
+        </header>
+
+        <!-- ═══════ NAVEGAÇÃO POR ABAS ═══════ -->
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-tab="aba-sites" id="tab-sites">
+                [ SITES ]
+            </button>
+            <button class="tab-btn" data-tab="aba-progs" id="tab-progs">
+                [ PROGRAMAS ]
+            </button>
+            <button class="tab-btn" data-tab="aba-tools" id="tab-tools">
+                [ FERRAMENTAS ]
+            </button>
+            <button class="tab-btn" data-tab="aba-db" id="tab-db">
+                [ BANCO ]
+            </button>
+            <button class="tab-btn" data-tab="aba-log" id="tab-log">
+                [ LOG ]
+            </button>
+        </nav>
+
+        <!-- ════════════════════════════════════════════ -->
+        <!-- ABA SITES                                     -->
+        <!-- ════════════════════════════════════════════ -->
+        <section class="tab-content active" id="aba-sites">
+            <div class="panel">
+
+                <!-- Formulário de adicionar site -->
+                <div class="input-row">
+                    <input
+                        type="text"
+                        id="url-input"
+                        class="terminal-input flex-1"
+                        placeholder="https://exemplo.com"
+                        autocomplete="off"
+                    >
+                    <button class="btn-action btn-add" id="btn-add-site">
+                        + ADICIONAR SITE
+                    </button>
+                </div>
+                <p class="hint-text">A URL deve começar com http:// ou https://</p>
+
+                <!-- Mensagem de erro da aba Sites -->
+                <div class="msg-erro hidden" id="msg-sites-erro"></div>
+                <div class="msg-ok hidden" id="msg-sites-ok"></div>
+
+                <!-- Tabela de sites -->
+                <div class="table-wrapper">
+                    <table class="terminal-table" id="tabela-sites">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>URL DO SITE</th>
+                                <th colspan="2">AÇÕES</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-sites">
+                            {% if sites %}
+                                {% for site in sites %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td class="url-cell">{{ site }}</td>
+                                    <td>
+                                        <a href="{{ site }}" target="_blank" rel="noopener noreferrer"
+                                           class="btn-action btn-open">ABRIR</a>
+                                    </td>
+                                    <td>
+                                        <button class="btn-action btn-remove"
+                                                onclick="removerSite({{ loop.index0 }})">
+                                            REMOVER
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr id="sem-sites">
+                                    <td colspan="4" class="empty-msg">
+                                        Nenhum site adicionado. Use o campo acima para adicionar.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ════════════════════════════════════════════ -->
+        <!-- ABA PROGRAMAS                                 -->
+        <!-- ════════════════════════════════════════════ -->
+        <section class="tab-content" id="aba-progs">
+            <div class="panel">
+
+                <!-- Aviso de execução local -->
+                <div class="aviso-local">
+                    ⚠ EXECUÇÃO LOCAL APENAS. Não funciona remoto.
+                </div>
+
+                <!-- Formulário de executar programa -->
+                <div class="input-row">
+                    <input
+                        type="text"
+                        id="caminho-input"
+                        class="terminal-input flex-1"
+                        placeholder="C:\Windows\System32\calc.exe"
+                        autocomplete="off"
+                    >
+                    <button class="btn-action btn-execute" id="btn-executar">
+                        ▶ EXECUTAR PROGRAMA
+                    </button>
+                </div>
+                <p class="hint-text">
+                    Informe o caminho completo do executável. Ex: C:\MeusProgramas\app.exe
+                </p>
+
+                <!-- Barra de scanner (animação de progresso) -->
+                <div class="scanner-container hidden" id="scanner-container">
+                    <span class="scanner-label">EXECUTANDO...</span>
+                    <div class="scanner-bar">
+                        <div class="scanner-fill" id="scanner-fill"></div>
+                    </div>
+                    <span class="scanner-percent" id="scanner-percent">0%</span>
+                </div>
+
+                <!-- Mensagens -->
+                <div class="msg-erro hidden" id="msg-progs-erro"></div>
+                <div class="msg-ok hidden" id="msg-progs-ok"></div>
+
+            </div>
+        </section>
+
+        <!-- ════════════════════════════════════════════ -->
+        <!-- ABA FERRAMENTAS                               -->
+        <!-- ════════════════════════════════════════════ -->
+        <section class="tab-content" id="aba-tools">
+            <div class="panel">
+                <div class="hint-text">Sistema detectado automaticamente: {{ os_name }}</div>
+                <div class="input-row">
+                    <input
+                        type="text"
+                        id="tool-target-input"
+                        class="terminal-input flex-1"
+                        placeholder="Host/IP alvo (ex: 8.8.8.8)"
+                        autocomplete="off"
+                    >
+                </div>
+                <div class="tool-buttons">
+                    {% for tool in tools %}
+                    <button class="btn-action btn-tool tool-btn-dyn"
+                            data-tool-key="{{ tool.key }}"
+                            data-requires-target="{{ '1' if tool.get('requires_target') else '0' }}">
+                        {{ tool.label }}
+                    </button>
+                    {% endfor %}
+                </div>
+
+                <p class="hint-text">Somente ferramentas disponíveis no sistema atual são exibidas.</p>
+
+                <div class="input-row terminal-row">
+                    <input type="hidden" id="terminal-sistema" value="{{ os_type }}">
+                    <span class="terminal-system-tag">Terminal: {{ os_name }}</span>
+                    <input
+                        type="text"
+                        id="terminal-cmd-input"
+                        class="terminal-input flex-1"
+                        placeholder="Digite um comando..."
+                        autocomplete="off"
+                    >
+                    <button class="btn-action btn-execute" id="btn-terminal-run">
+                        ▶ EXECUTAR
+                    </button>
+                </div>
+
+                <div class="msg-erro hidden" id="msg-tools-erro"></div>
+                <div class="msg-ok hidden" id="msg-tools-ok"></div>
+
+                <div class="tool-output" id="tool-output">
+                    A saída dos comandos aparecerá aqui.
+                </div>
+            </div>
+        </section>
+
+        <!-- ════════════════════════════════════════════ -->
+        <!-- ABA BANCO                                    -->
+        <!-- ════════════════════════════════════════════ -->
+        <section class="tab-content" id="aba-db">
+            <div class="panel">
+                <div class="db-grid">
+                    <div class="db-box">
+                        <div class="log-title">▸ NOVA CONEXÃO</div>
+                        <div class="input-row">
+                            <input type="text" id="db-name" class="terminal-input" placeholder="Nome da conexão (ex: Produção)">
+                            <select id="db-type" class="terminal-select">
+                                <option value="sqlite">SQLite</option>
+                                <option value="postgresql">PostgreSQL</option>
+                                <option value="mysql">MySQL</option>
+                                <option value="sqlserver">SQL Server</option>
+                                <option value="custom">Custom URL</option>
+                            </select>
+                        </div>
+
+                        <div id="db-fields-network">
+                            <div class="input-row">
+                                <input type="text" id="db-host" class="terminal-input" placeholder="Host (ex: localhost)">
+                                <input type="text" id="db-port" class="terminal-input db-small-input" placeholder="Porta">
+                                <input type="text" id="db-database" class="terminal-input" placeholder="Database">
+                            </div>
+                            <div class="input-row">
+                                <input type="text" id="db-username" class="terminal-input" placeholder="Usuário">
+                                <input type="password" id="db-password" class="terminal-input" placeholder="Senha">
+                            </div>
+                        </div>
+
+                        <div id="db-fields-sqlite" class="hidden">
+                            <div class="input-row">
+                                <input type="text" id="db-file-path" class="terminal-input" placeholder="Arquivo SQLite (ex: C:\dados\app.db)">
+                            </div>
+                        </div>
+
+                        <div id="db-fields-custom" class="hidden">
+                            <div class="input-row">
+                                <input type="text" id="db-custom-url" class="terminal-input" placeholder="URL completa (driver://user:pass@host:port/db)">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <input type="text" id="db-extra-params" class="terminal-input" placeholder="Parâmetros extras (opcional)">
+                            <button class="btn-action btn-add" id="btn-db-save">SALVAR CONEXÃO</button>
+                        </div>
+                    </div>
+
+                    <div class="db-box">
+                        <div class="log-title">▸ CONEXÕES SALVAS</div>
+                        <div class="input-row">
+                            <select id="db-connection-select" class="terminal-select flex-1">
+                                {% for conn in db_connections %}
+                                    <option value="{{ conn.id }}">{{ conn.name }} ({{ conn.db_type }})</option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn-action btn-clear" id="btn-db-delete">REMOVER</button>
+                        </div>
+                        <p class="hint-text">As conexões ficam salvas para reconexão rápida.</p>
+                    </div>
+                </div>
+
+                <div class="db-box">
+                    <div class="log-title">▸ SQL CONSOLE</div>
+                    <textarea id="db-query-input" class="db-query-input" placeholder="SELECT * FROM tabela LIMIT 10;"></textarea>
+                    <div class="input-row">
+                        <button class="btn-action btn-execute" id="btn-db-run">EXECUTAR SQL</button>
+                    </div>
+                    <div class="msg-erro hidden" id="msg-db-erro"></div>
+                    <div class="msg-ok hidden" id="msg-db-ok"></div>
+                    <div class="tool-output" id="db-output">Resultado da query aparecerá aqui.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ════════════════════════════════════════════ -->
+        <!-- ABA LOG                                       -->
+        <!-- ════════════════════════════════════════════ -->
+        <section class="tab-content" id="aba-log">
+            <div class="panel">
+
+                <div class="log-header">
+                    <span class="log-title">▸ CONSOLE DE LOG</span>
+                    <button class="btn-action btn-clear" id="btn-clear-log">
+                        LIMPAR LOG
+                    </button>
+                </div>
+
+                <!-- Console de log -->
+                <div class="log-console" id="log-console">
+                    {% if logs %}
+                        {% for linha in logs %}
+                            <div class="log-line">{{ linha }}</div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="log-line log-empty">Nenhum registro no log.</div>
+                    {% endif %}
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ═══════════ MODAL EXPLORADOR DE ARQUIVOS ═══════════ -->
+    <div class="file-modal hidden" id="file-explorer-modal">
+        <div class="file-modal-header" id="file-modal-header">
+            <span>▸ FILE EXPLORER</span>
+            <div class="file-modal-actions">
+                <button class="btn-action btn-mini" id="btn-file-minimize">_</button>
+                <button class="btn-action btn-mini btn-close-mini" id="btn-file-close">X</button>
+            </div>
+        </div>
+        <div class="file-modal-body" id="file-modal-body">
+            <div class="input-row">
+                <button class="btn-action" id="btn-file-home">HOME</button>
+                <button class="btn-action" id="btn-file-up">VOLTAR</button>
+                <button class="btn-action" id="btn-file-refresh">ATUALIZAR</button>
+            </div>
+            <div class="input-row file-drives-row" id="file-drives-row"></div>
+            <div class="input-row">
+                <input type="text" id="file-path-input" class="terminal-input flex-1" placeholder="Caminho da pasta...">
+                <button class="btn-action btn-execute" id="btn-file-go">IR</button>
+            </div>
+            <div class="file-list-wrap">
+                <table class="terminal-table">
+                    <thead>
+                        <tr>
+                            <th>NOME</th>
+                            <th>TIPO</th>
+                            <th>TAMANHO</th>
+                            <th>MODIFICADO</th>
+                        </tr>
+                    </thead>
+                    <tbody id="file-list-body">
+                        <tr><td colspan="4" class="empty-msg">Abra o explorador para carregar arquivos.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="hint-text" id="file-explorer-status">Modal movível, minimizável e com tema hacker.</div>
+        </div>
+    </div>
+
+    <!-- ═══════════ SCRIPTS ═══════════ -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        // Inicializa efeitos ao carregar a página
+        iniciarMatrixBg();
+        iniciarDigitacao("HACKER HUB v1.0.1 ADMIN", "typing-title", 60);
+        iniciarAbas();
+    </script>
+</body>
+</html>
