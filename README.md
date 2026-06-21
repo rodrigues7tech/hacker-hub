@@ -1,59 +1,71 @@
-# Enhanced Vite React TypeScript Template
+# Hacker Hub
 
-This template includes built-in detection for missing CSS variables between your Tailwind config and CSS files.
+Painel web com interface estilo terminal para operações locais de administração e diagnóstico, com autenticação, persistência por usuário e toolkit adaptado ao sistema operacional (Windows/Linux).
 
-## Features
+## Visão geral
 
-- **CSS Variable Detection**: Automatically detects if CSS variables referenced in `tailwind.config.cjs` are defined in `src/index.css`
-- **Enhanced Linting**: Includes ESLint, Stylelint, and custom CSS variable validation
-- **Shadcn/ui**: Pre-configured with all Shadcn components
-- **Modern Stack**: Vite + React + TypeScript + Tailwind CSS
+O projeto é construído em **Flask** e entrega uma interface com tema “hacker” (login, loading e dashboard).  
+No dashboard, o usuário pode:
 
-## Available Scripts
+- gerenciar uma lista de sites;
+- executar programas locais por caminho;
+- rodar ferramentas de rede/sistema (ex.: ping, dns lookup, tracert/traceroute, netstat/ss);
+- usar um terminal controlado com bloqueio de comandos perigosos;
+- salvar conexões de banco e executar SQL (uma instrução por vez);
+- navegar no sistema de arquivos via explorador.
+
+Dados de sessão e estado do usuário são persistidos em `hacker_hub.db` (SQLite).
+
+## Stack principal
+
+- **Backend:** Python + Flask + Flask-Session
+- **Banco local:** SQLite
+- **Frontend do painel:** HTML/Jinja + CSS/JS em `templates/` e `static/`
+- **Frontend React (em evolução):** Vite + TypeScript em `src/`
+
+## Como executar localmente
+
+### 1. Preparar ambiente Python
 
 ```bash
-# Run all linting (includes CSS variable check)
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### 2. Iniciar aplicação
+
+```bash
+python app.py
+```
+
+A aplicação sobe em `http://localhost:5000`.
+
+### 3. Acesso padrão
+
+- **Usuário:** `admin`
+- **Senha:** `admin`
+
+## Scripts do frontend (Vite)
+
+Quando precisar trabalhar na parte React/TypeScript:
+
+```bash
+npm install
+npm run dev
+npm run build
 npm run lint
-
-# Check only CSS variables
-npm run check:css-vars
-
-# Individual linting
-npm run lint:js    # ESLint
-npm run lint:css   # Stylelint
 ```
 
-## CSS Variable Detection
+## Estrutura resumida
 
-The template includes a custom script that:
+- `app.py`: servidor Flask, rotas e regras de segurança
+- `templates/`: páginas HTML (login, loading, dashboard)
+- `static/`: estilos e scripts do painel
+- `src/`: código React/TypeScript
+- `scripts/`: scripts de build/validação
 
-1. **Parses `tailwind.config.cjs`** to find all `var(--variable)` references
-2. **Parses `src/index.css`** to find all defined CSS variables (`--variable:`)
-3. **Cross-references** them to find missing definitions
-4. **Reports undefined variables** with clear error messages
+## Segurança e uso responsável
 
-### Example Output
-
-When CSS variables are missing:
-```
-❌ Undefined CSS variables found in tailwind.config.cjs:
-   --sidebar-background
-   --sidebar-foreground
-   --sidebar-primary
-
-Add these variables to src/index.css
-```
-
-When all variables are defined:
-```
-✅ All CSS variables in tailwind.config.cjs are defined
-```
-
-## How It Works
-
-The detection happens during the `npm run lint` command, which will:
-- Exit with error code 1 if undefined variables are found
-- Show exactly which variables need to be added to your CSS file
-- Integrate seamlessly with your development workflow
-
-This prevents runtime CSS issues where Tailwind classes reference undefined CSS variables.
+O projeto possui bloqueios básicos para comandos destrutivos, mas **não substitui hardening real de ambiente**.  
+Use apenas em laboratório, ambiente controlado ou com autorização explícita.
