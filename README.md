@@ -12,6 +12,7 @@ No dashboard, o usuário pode:
 - rodar ferramentas de rede/sistema (ex.: ping, dns lookup, tracert/traceroute, netstat/ss);
 - usar um terminal controlado com bloqueio de comandos perigosos;
 - salvar conexões de banco e executar SQL (uma instrução por vez);
+- monitorar consumo de memória, espaço de disco e tráfego de rede em tempo real;
 - navegar no sistema de arquivos via explorador.
 
 Dados de sessão e estado do usuário são persistidos em `hacker_hub.db` (SQLite).

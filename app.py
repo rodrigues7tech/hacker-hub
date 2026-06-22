@@ -13,6 +13,7 @@ import shutil
 import socket
 import sqlite3
 import subprocess
+import ctypes
 from datetime import datetime
 from urllib.parse import quote_plus
 
@@ -313,6 +314,110 @@ def usuario_atual():
 
 def detectar_sistema():
     return "windows" if os.name == "nt" else "linux"
+
+
+def obter_memoria_sistema():
+    if os.name == "nt":
+        class MEMORYSTATUSEX(ctypes.Structure):
+            _fields_ = [
+                ("dwLength", ctypes.c_ulong),
+                ("dwMemoryLoad", ctypes.c_ulong),
+                ("ullTotalPhys", ctypes.c_ulonglong),
+                ("ullAvailPhys", ctypes.c_ulonglong),
+                ("ullTotalPageFile", ctypes.c_ulonglong),
+                ("ullAvailPageFile", ctypes.c_ulonglong),
+                ("ullTotalVirtual", ctypes.c_ulonglong),
+                ("ullAvailVirtual", ctypes.c_ulonglong),
+                ("sullAvailExtendedVirtual", ctypes.c_ulonglong),
+            ]
+
+        mem = MEMORYSTATUSEX()
+        mem.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(mem)):
+            total = int(mem.ullTotalPhys)
+            disponivel = int(mem.ullAvailPhys)
+            usado = max(total - disponivel, 0)
+            percentual = (usado / total * 100) if total else 0.0
+            return {
+                "total_bytes": total,
+                "used_bytes": usado,
+                "available_bytes": disponivel,
+                "percent": round(percentual, 2),
+            }
+
+    if os.path.exists("/proc/meminfo"):
+        info = {}
+        with open("/proc/meminfo", "r", encoding="utf-8") as file:
+            for linha in file:
+                if ":" not in linha:
+                    continue
+                chave, valor = linha.split(":", 1)
+                numero = valor.strip().split()[0]
+                if numero.isdigit():
+                    info[chave] = int(numero) * 1024
+        total = info.get("MemTotal", 0)
+        disponivel = info.get("MemAvailable", info.get("MemFree", 0))
+        usado = max(total - disponivel, 0)
+        percentual = (usado / total * 100) if total else 0.0
+        return {
+            "total_bytes": total,
+            "used_bytes": usado,
+            "available_bytes": disponivel,
+            "percent": round(percentual, 2),
+        }
+
+    return {"total_bytes": 0, "used_bytes": 0, "available_bytes": 0, "percent": 0.0}
+
+
+def obter_disco_sistema():
+    raiz = os.path.splitdrive(BASE_DIR)[0] + "\\" if os.name == "nt" else "/"
+    total, usado, livre = shutil.disk_usage(raiz)
+    percentual = (usado / total * 100) if total else 0.0
+    return {
+        "mount_point": raiz,
+        "total_bytes": int(total),
+        "used_bytes": int(usado),
+        "free_bytes": int(livre),
+        "percent": round(percentual, 2),
+    }
+
+
+def obter_rede_sistema():
+    if os.path.exists("/proc/net/dev"):
+        rx_total = 0
+        tx_total = 0
+        with open("/proc/net/dev", "r", encoding="utf-8") as file:
+            for linha in file.readlines()[2:]:
+                if ":" not in linha:
+                    continue
+                iface, dados = linha.split(":", 1)
+                iface = iface.strip()
+                if iface == "lo":
+                    continue
+                campos = dados.split()
+                if len(campos) < 9:
+                    continue
+                rx_total += int(campos[0])
+                tx_total += int(campos[8])
+        return {"rx_bytes": rx_total, "tx_bytes": tx_total}
+
+    if os.name == "nt":
+        ok, saida = executar_comando(["netstat", "-e"], timeout=10)
+        if ok and saida:
+            match = re.search(r"^\s*Bytes\s+(\d+)\s+(\d+)", saida, flags=re.MULTILINE)
+            if match:
+                return {"rx_bytes": int(match.group(1)), "tx_bytes": int(match.group(2))}
+
+    return {"rx_bytes": 0, "tx_bytes": 0}
+
+
+def coletar_metricas_sistema():
+    return {
+        "memory": obter_memoria_sistema(),
+        "disk": obter_disco_sistema(),
+        "network": obter_rede_sistema(),
+        "timestamp": datetime.now().timestamp(),
+    }
 
 
 def validar_host(host):
@@ -809,6 +914,14 @@ def file_explorer_list():
         return jsonify({"ok": True, **resultado})
     except Exception as exc:
         return jsonify({"ok": False, "erro": str(exc)})
+
+
+@app.route("/system_metrics", methods=["GET"])
+def system_metrics():
+    username = usuario_atual()
+    if not username:
+        return jsonify({"ok": False, "erro": "Não autenticado"}), 401
+    return jsonify({"ok": True, **coletar_metricas_sistema()})
 
 
 if __name__ == "__main__":

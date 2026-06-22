@@ -270,6 +270,90 @@ function escapeHtml(texto) {
     return div.innerHTML;
 }
 
+let monitorUltimaAmostra = null;
+let monitorTimer = null;
+
+function formatarBytes(bytes) {
+    const valor = Number(bytes) || 0;
+    if (valor <= 0) return "0 B";
+    const unidades = ["B", "KB", "MB", "GB", "TB"];
+    const base = 1024;
+    const idx = Math.min(Math.floor(Math.log(valor) / Math.log(base)), unidades.length - 1);
+    const numero = valor / Math.pow(base, idx);
+    return `${numero.toFixed(numero >= 100 ? 0 : numero >= 10 ? 1 : 2)} ${unidades[idx]}`;
+}
+
+function atualizarMonitorMetrics(data) {
+    if (!data) return;
+
+    const memory = data.memory || {};
+    const disk = data.disk || {};
+    const network = data.network || {};
+
+    const memPercent = Number(memory.percent) || 0;
+    const diskPercent = Number(disk.percent) || 0;
+    const rxTotal = Number(network.rx_bytes) || 0;
+    const txTotal = Number(network.tx_bytes) || 0;
+    const timestamp = Number(data.timestamp) || Date.now() / 1000;
+
+    const memPercentEl = document.getElementById("metric-memory-percent");
+    const memBarEl = document.getElementById("metric-memory-bar");
+    const memUsedEl = document.getElementById("metric-memory-used");
+    const memTotalEl = document.getElementById("metric-memory-total");
+
+    const diskPercentEl = document.getElementById("metric-disk-percent");
+    const diskBarEl = document.getElementById("metric-disk-bar");
+    const diskUsedEl = document.getElementById("metric-disk-used");
+    const diskFreeEl = document.getElementById("metric-disk-free");
+    const diskTotalEl = document.getElementById("metric-disk-total");
+
+    const netRxRateEl = document.getElementById("metric-net-rx-rate");
+    const netTxRateEl = document.getElementById("metric-net-tx-rate");
+    const netRxTotalEl = document.getElementById("metric-net-rx-total");
+    const netTxTotalEl = document.getElementById("metric-net-tx-total");
+
+    if (memPercentEl) memPercentEl.textContent = `${memPercent.toFixed(1)}%`;
+    if (memBarEl) memBarEl.style.width = `${Math.max(0, Math.min(memPercent, 100))}%`;
+    if (memUsedEl) memUsedEl.textContent = `USADO: ${formatarBytes(memory.used_bytes)}`;
+    if (memTotalEl) memTotalEl.textContent = `TOTAL: ${formatarBytes(memory.total_bytes)}`;
+
+    if (diskPercentEl) diskPercentEl.textContent = `${diskPercent.toFixed(1)}%`;
+    if (diskBarEl) diskBarEl.style.width = `${Math.max(0, Math.min(diskPercent, 100))}%`;
+    if (diskUsedEl) diskUsedEl.textContent = `USADO: ${formatarBytes(disk.used_bytes)}`;
+    if (diskFreeEl) diskFreeEl.textContent = `LIVRE: ${formatarBytes(disk.free_bytes)}`;
+    if (diskTotalEl) diskTotalEl.textContent = `TOTAL: ${formatarBytes(disk.total_bytes)}`;
+
+    let rxRate = 0;
+    let txRate = 0;
+    if (monitorUltimaAmostra && timestamp > monitorUltimaAmostra.timestamp) {
+        const delta = timestamp - monitorUltimaAmostra.timestamp;
+        rxRate = Math.max(0, (rxTotal - monitorUltimaAmostra.rx) / delta);
+        txRate = Math.max(0, (txTotal - monitorUltimaAmostra.tx) / delta);
+    }
+    monitorUltimaAmostra = { rx: rxTotal, tx: txTotal, timestamp };
+
+    if (netRxRateEl) netRxRateEl.textContent = `${formatarBytes(rxRate)}/s`;
+    if (netTxRateEl) netTxRateEl.textContent = `${formatarBytes(txRate)}/s`;
+    if (netRxTotalEl) netRxTotalEl.textContent = `TOTAL: ${formatarBytes(rxTotal)}`;
+    if (netTxTotalEl) netTxTotalEl.textContent = `TOTAL: ${formatarBytes(txTotal)}`;
+}
+
+function carregarMetricasSistema() {
+    fetch("/system_metrics", { method: "GET" })
+        .then((res) => res.json())
+        .then((data) => {
+            if (!data.ok) return;
+            atualizarMonitorMetrics(data);
+        })
+        .catch(() => {});
+}
+
+function iniciarMonitorTempoReal() {
+    if (monitorTimer) clearInterval(monitorTimer);
+    carregarMetricasSistema();
+    monitorTimer = setInterval(carregarMetricasSistema, 1000);
+}
+
 function atualizarCamposConexaoDb() {
     const tipo = (document.getElementById("db-type")?.value || "sqlite").toLowerCase();
     const network = document.getElementById("db-fields-network");
@@ -438,6 +522,7 @@ function executarQueryDb() {
 let explorerCurrentPath = "";
 let explorerParentPath = "";
 let explorerDragBound = false;
+let monitorDragBound = false;
 
 function atualizarStatusExplorer(msg) {
     const el = document.getElementById("file-explorer-status");
@@ -594,6 +679,81 @@ function minimizarExplorerModal() {
     modal.classList.toggle("file-modal-minimized");
 }
 
+function centralizarMonitorModal() {
+    const modal = document.getElementById("monitor-modal");
+    if (!modal) return;
+    const largura = Math.min(520, window.innerWidth - 40);
+    const topo = Math.max(20, (window.innerHeight - 620) / 2);
+    const esquerda = Math.max(20, (window.innerWidth - largura) / 2);
+    modal.style.width = `${largura}px`;
+    modal.style.left = `${esquerda}px`;
+    modal.style.top = `${topo}px`;
+}
+
+function iniciarDragMonitor() {
+    if (monitorDragBound) return;
+    const modal = document.getElementById("monitor-modal");
+    const header = document.getElementById("monitor-modal-header");
+    if (!modal || !header) return;
+
+    let dragging = false;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    header.addEventListener("mousedown", (e) => {
+        if (e.target.closest(".file-modal-actions")) return;
+        dragging = true;
+        const rect = modal.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+        e.preventDefault();
+    });
+
+    window.addEventListener("mousemove", (e) => {
+        if (!dragging) return;
+        const maxLeft = Math.max(0, window.innerWidth - modal.offsetWidth);
+        const maxTop = Math.max(0, window.innerHeight - 60);
+        const left = Math.min(Math.max(0, e.clientX - offsetX), maxLeft);
+        const top = Math.min(Math.max(0, e.clientY - offsetY), maxTop);
+        modal.style.left = `${left}px`;
+        modal.style.top = `${top}px`;
+    });
+
+    window.addEventListener("mouseup", () => {
+        dragging = false;
+    });
+
+    monitorDragBound = true;
+}
+
+function abrirMonitorModal() {
+    const modal = document.getElementById("monitor-modal");
+    if (!modal) return;
+    modal.classList.remove("hidden");
+    modal.classList.remove("file-modal-minimized");
+    if (!modal.style.left || !modal.style.top) {
+        centralizarMonitorModal();
+    }
+    iniciarDragMonitor();
+    iniciarMonitorTempoReal();
+}
+
+function fecharMonitorModal() {
+    const modal = document.getElementById("monitor-modal");
+    if (!modal) return;
+    modal.classList.add("hidden");
+    if (monitorTimer) {
+        clearInterval(monitorTimer);
+        monitorTimer = null;
+    }
+}
+
+function minimizarMonitorModal() {
+    const modal = document.getElementById("monitor-modal");
+    if (!modal) return;
+    modal.classList.toggle("file-modal-minimized");
+}
+
 
 // ═══════════════════════════════════════════════════════════════════════════
 // AJAX — Adicionar Site
@@ -644,6 +804,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnFileHome = document.getElementById("btn-file-home");
     const btnFileRefresh = document.getElementById("btn-file-refresh");
     const filePathInput = document.getElementById("file-path-input");
+    const btnOpenMonitor = document.getElementById("btn-open-monitor");
+    const btnCloseMonitor = document.getElementById("btn-monitor-close");
+    const btnMinMonitor = document.getElementById("btn-monitor-minimize");
 
     toolButtons.forEach((btn) => {
         const key = btn.dataset.toolKey;
@@ -681,6 +844,9 @@ document.addEventListener("DOMContentLoaded", () => {
             if (e.key === "Enter") carregarExplorer(filePathInput.value || "");
         });
     }
+    if (btnOpenMonitor) btnOpenMonitor.addEventListener("click", abrirMonitorModal);
+    if (btnCloseMonitor) btnCloseMonitor.addEventListener("click", fecharMonitorModal);
+    if (btnMinMonitor) btnMinMonitor.addEventListener("click", minimizarMonitorModal);
 });
 
 

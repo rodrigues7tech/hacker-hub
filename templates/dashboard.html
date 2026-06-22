@@ -171,6 +171,9 @@
                     >
                 </div>
                 <div class="tool-buttons">
+                    <button class="btn-action btn-tool" id="btn-open-monitor">
+                        MONITORAMENTO
+                    </button>
                     {% for tool in tools %}
                     <button class="btn-action btn-tool tool-btn-dyn"
                             data-tool-key="{{ tool.key }}"
@@ -347,6 +350,58 @@
                 </table>
             </div>
             <div class="hint-text" id="file-explorer-status">Modal movível, minimizável e com tema hacker.</div>
+        </div>
+    </div>
+
+    <!-- ═══════════ MODAL MONITORAMENTO ═══════════ -->
+    <div class="file-modal monitor-modal hidden" id="monitor-modal">
+        <div class="file-modal-header" id="monitor-modal-header">
+            <span>▸ MONITOR DE SISTEMA</span>
+            <div class="file-modal-actions">
+                <button class="btn-action btn-mini" id="btn-monitor-minimize">_</button>
+                <button class="btn-action btn-mini btn-close-mini" id="btn-monitor-close">X</button>
+            </div>
+        </div>
+        <div class="file-modal-body" id="monitor-modal-body">
+            <div class="monitor-stack">
+                <div class="monitor-box">
+                    <div class="log-title">▸ MEMÓRIA (TEMPO REAL)</div>
+                    <div class="monitor-value" id="metric-memory-percent">0%</div>
+                    <div class="monitor-bar"><span id="metric-memory-bar" style="width: 0%;"></span></div>
+                    <div class="monitor-subline">
+                        <span id="metric-memory-used">USADO: --</span>
+                        <span id="metric-memory-total">TOTAL: --</span>
+                    </div>
+                </div>
+
+                <div class="monitor-box">
+                    <div class="log-title">▸ DISCO</div>
+                    <div class="monitor-value" id="metric-disk-percent">0%</div>
+                    <div class="monitor-bar"><span id="metric-disk-bar" style="width: 0%;"></span></div>
+                    <div class="monitor-subline">
+                        <span id="metric-disk-used">USADO: --</span>
+                        <span id="metric-disk-free">LIVRE: --</span>
+                    </div>
+                    <div class="hint-text monitor-hint" id="metric-disk-total">TOTAL: --</div>
+                </div>
+
+                <div class="monitor-box">
+                    <div class="log-title">▸ REDE (TEMPO REAL)</div>
+                    <div class="monitor-net-grid">
+                        <div class="monitor-net-col">
+                            <span class="monitor-net-label">DOWNLOAD</span>
+                            <span class="monitor-net-rate" id="metric-net-rx-rate">0 B/s</span>
+                            <span class="monitor-net-total" id="metric-net-rx-total">TOTAL: 0 B</span>
+                        </div>
+                        <div class="monitor-net-col">
+                            <span class="monitor-net-label">UPLOAD</span>
+                            <span class="monitor-net-rate" id="metric-net-tx-rate">0 B/s</span>
+                            <span class="monitor-net-total" id="metric-net-tx-total">TOTAL: 0 B</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="hint-text">Modal movível, minimizável, fechável e redimensionável.</div>
         </div>
     </div>
 
